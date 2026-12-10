@@ -4,9 +4,9 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 ## What this repository is
 
-The Kotlin and Spring implementation of the **Party checks** add-on module of Eolent (hub [ADR 0013](https://github.com/eolent/eolent/blob/main/docs/adr/0013-add-on-modules.md)), on PostgreSQL and MySQL. The specification lives in the hub, [eolent/eolent](https://github.com/eolent/eolent): the PRD `docs/prd/party-checks.md`, the ERD `docs/erd/party-checks.md`, the API conventions and the ADRs. When this code and the specification disagree, the specification wins, and the fix is a pull request in one of the two repositories, not a silent difference. The .NET implementation, [eolent-party-checks-dotnet](https://github.com/eolent/eolent-party-checks-dotnet), has the same manifest, operations, permissions and OpenAPI contract: the test that compares them comes with the module (plan item 2), and `dotnet-ref.txt` names the .NET commit it compares with.
+The Kotlin and Spring implementation of the **Party checks** add-on module of Eolent (hub [ADR 0013](https://github.com/eolent/eolent/blob/main/docs/adr/0013-add-on-modules.md)), on PostgreSQL and MySQL. The specification lives in the hub, [eolent/eolent](https://github.com/eolent/eolent): the PRD `docs/prd/party-checks.md`, the ERD `docs/erd/party-checks.md`, the API conventions and the ADRs. When this code and the specification disagree, the specification wins, and the fix is a pull request in one of the two repositories, not a silent difference. The .NET implementation, [eolent-party-checks-dotnet](https://github.com/eolent/eolent-party-checks-dotnet), has the same manifest, operations, permissions and OpenAPI contract: `ContractTest` compares them with copies of its files (`party-checks/eolent-party-checks-api/src/test/resources/dotnet`) at the commit in `dotnet-ref.txt`; the `dotnet copies` CI job, not the unit test, holds the copies to that commit.
 
-The kernel is **not** here: this repository uses the released `com.eolentislabs.eolent` artifacts from Maven Central (from [eolent-kotlin](https://github.com/eolent/eolent-kotlin)). Something the module needs from the kernel is a change in eolent-kotlin first, released, then taken here by raising `eolent-kernel` in `gradle/libs.versions.toml`.
+The kernel is **not** here: this repository uses the released `com.eolentislabs.eolent` artifacts from Maven Central (from [eolent-kotlin](https://github.com/eolent/eolent-kotlin)). Parties is not released yet, so its contracts and its module come from a checkout of [eolent-parties-kotlin](https://github.com/eolent/eolent-parties-kotlin) at the commit in `parties-ref.txt` (`settings.gradle.kts`, `-Peolent.parties.build=<folder>`; CI checks it out). Move `parties-ref.txt` when Parties changes something this module needs; drop all of it once Parties is released. Something the module needs from the kernel is a change in eolent-kotlin first, released, then taken here by raising `eolent-kernel` in `gradle/libs.versions.toml`.
 
 ## Layout
 
@@ -21,7 +21,11 @@ Layer rules (checked by `ArchitectureTest`): the domain and the contracts import
 
 ## Tests
 
-Each test of a PRD requirement is tagged `@Trait("requirement", "W1")`; CI runs the hub's `scripts/requirements-check.mjs` at the commit in `hub-ref.txt` (from the module on). The registers' answers are recorded files (`party-checks/eolent-party-checks-api/src/test/resources/recorded`): no test calls VIES or ARES.
+Each test of a PRD requirement is tagged `@Trait("requirement", "W1")`; CI runs the hub's `scripts/requirements-check.mjs` at the commit in `hub-ref.txt`. The registers' answers are recorded files (`party-checks/eolent-party-checks-api/src/test/resources/recorded`): no test calls VIES or ARES.
+
+## Hosting the tests
+
+The tests host Parties and this module together (`PartyChecksHost`) on a real database; companies are made through the Parties API, the Parties events are delivered with `OutboxDispatcher.dispatchDue()`, and the registers are a fake server on loopback (`FakeRegisters`). The scheduler is off (`eolent.jobs.enabled=false`) and the tests run the jobs themselves on a clock they move; the circuit breaker is off so one test's failing register does not answer the next.
 
 ## Versions
 

@@ -2,6 +2,8 @@
 
 Every artifact of `party-checks/*` (six, group `com.eolentislabs.eolent`: `eolent-party-checks-domain`, `-contracts`, `-application`, `-infrastructure`, `-api` and `eolent-party-checks`, the one an application installs) is released together, with one version (hub ADR 0024: one version for all of Eolent, the version of the kernel release it builds on).
 
+**Not releasable yet:** the module needs the contracts of Parties, and eolent-parties-kotlin is not on Maven Central. Until it is released, CI and the nightly build take it from a checkout at the commit in `parties-ref.txt` (`-Peolent.parties.build`); the release workflow does not, so it fails on purpose. Releasing this module therefore waits for the release of eolent-parties-kotlin; then `eolent-parties` in `gradle/libs.versions.toml` names that release, and the checkout step, `parties-ref.txt` and the option go.
+
 **The release is the maintainers' decision.** Nothing in this repository tags, runs the release workflow or publishes on its own, and a change must not either.
 
 ## The version line

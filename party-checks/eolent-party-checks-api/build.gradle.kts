@@ -10,6 +10,7 @@ dependencies {
 }
 
 dependencies {
+    testImplementation(libs.eolent.parties)
     testImplementation(libs.eolent.kernel.data.postgresql)
     testImplementation(libs.eolent.kernel.data.mysql)
     testImplementation(libs.eolent.tenants)
@@ -30,6 +31,6 @@ dependencies {
 }
 
 tasks.test {
-    // The check against the real sources, for a maintainer only: -Peolent.live=true. CI never sets it.
+    // The check against the real registers, for a maintainer only: -Peolent.live=true. CI never sets it.
     systemProperty("eolent.live", providers.gradleProperty("eolent.live").getOrElse("false"))
 }
