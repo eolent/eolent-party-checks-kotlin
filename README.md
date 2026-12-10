@@ -27,7 +27,7 @@ A check is made while the outbox delivers the Parties event, after the company i
 
 - The calls to the registers are made by the outbox dispatcher, one company at a time, up to the total timeout each (15 s by default). A bulk import of companies therefore delays the delivery of the other subscribers of the same outbox until its checks are done: import with `PartyChecks.Providers` empty, and switch the registers on afterwards (the retry job does not check companies that were never asked).
 - *Check now* asks the registers inside the request, so it takes as long as they do, at most the total timeout of each register.
-- A run of the retry or the re-check asks about at most 200 companies and stops when its attempt is over; the next run goes on.
+- A run of the retry or the re-check makes at most 200 checks (`eolent.party-checks.batch-size`) and stops when its attempt is over; the next run goes on. A company that is skipped (deactivated, erased, its number gone) makes no check, so the run goes past it.
 - Deleting the checks of an erased company is done when its erased event is delivered; until then (normally seconds) the rows keep what the registers answered.
 
 ## Status

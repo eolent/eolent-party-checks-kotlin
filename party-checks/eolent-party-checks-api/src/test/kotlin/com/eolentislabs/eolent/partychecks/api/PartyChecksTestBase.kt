@@ -1,15 +1,21 @@
 package com.eolentislabs.eolent.partychecks.api
 
 import com.eolentislabs.eolent.kernel.events.SystemComponent
+import com.eolentislabs.eolent.kernel.ids.IdGenerator
 import com.eolentislabs.eolent.kernel.jobs.JobContext
 import com.eolentislabs.eolent.kernel.jobs.JobRegistration
 import com.eolentislabs.eolent.kernel.jobs.JobTrigger
 import com.eolentislabs.eolent.kernel.manifest.ManifestValue
 import com.eolentislabs.eolent.kernel.outbox.OutboxDispatcher
+import com.eolentislabs.eolent.kernel.persistence.UnitOfWork
 import com.eolentislabs.eolent.kernel.settings.SettingContext
 import com.eolentislabs.eolent.kernel.settings.SettingLevel
 import com.eolentislabs.eolent.kernel.settings.Settings
 import com.eolentislabs.eolent.kernel.tenancy.TenantContext
+import com.eolentislabs.eolent.parties.contracts.CompanyLookup
+import com.eolentislabs.eolent.partychecks.application.PartyCheckProvider
+import com.eolentislabs.eolent.partychecks.application.PartyCheckService
+import com.eolentislabs.eolent.partychecks.application.PartyCheckStore
 import com.eolentislabs.eolent.web.platform.OwnTokenIssuer
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -39,6 +45,16 @@ abstract class PartyChecksTestBase {
     @Autowired protected lateinit var restClient: RestTestClient
 
     @Autowired private lateinit var jobs: List<JobRegistration>
+
+    @Autowired protected lateinit var store: PartyCheckStore
+
+    @Autowired protected lateinit var unit: UnitOfWork
+
+    @Autowired protected lateinit var ids: IdGenerator
+
+    @Autowired protected lateinit var companies: CompanyLookup
+
+    @Autowired protected lateinit var registers: List<PartyCheckProvider>
 
     @Autowired private lateinit var clockBean: Clock
 
@@ -146,6 +162,15 @@ abstract class PartyChecksTestBase {
                 jobs.single { it.name == name }.job.run(context)
             }
         }
+    }
+
+    /** The use cases with a batch of [batchSize], as a run of a job with that batch would use them. */
+    protected fun <T> withBatch(
+        batchSize: Int,
+        block: (PartyCheckService) -> T,
+    ): T {
+        val service = PartyCheckService(store, unit, ids, clock, settings, companies, registers, batchSize)
+        return TenantContext.inTenant(Principals.TENANT) { block(service) }
     }
 
     protected fun advance(by: Duration) = clock.advance(by)

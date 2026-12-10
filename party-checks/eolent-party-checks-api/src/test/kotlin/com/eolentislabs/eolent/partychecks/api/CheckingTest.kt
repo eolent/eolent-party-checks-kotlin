@@ -269,12 +269,43 @@ class CheckingTest : PartyChecksTestBase() {
         company(number())
         deliver()
         ares("valid.json")
+        advance(Duration.ofMinutes(1))
         val before = FakeRegisters.requests.size
 
         run("PartyChecks.Retry", attemptSeconds = -1)
         assertEquals(before, FakeRegisters.requests.size)
 
         run("PartyChecks.Retry")
+        assertEquals(before + 2, FakeRegisters.requests.size)
+    }
+
+    @Test
+    @Trait("requirement", "W4")
+    fun `a company that is skipped does not hold up the ones behind it in a batch`() {
+        // The oldest unavailable result belongs to a company that is deactivated: it never gets a new row.
+        val (gone, goneTag) = company(number(), name = "Gone")
+        deliver()
+        advance(Duration.ofMinutes(1))
+        val (second, _) = company(number(), name = "Second")
+        deliver()
+        advance(Duration.ofMinutes(1))
+        val (third, _) = company(number(), name = "Third")
+        deliver()
+        deactivate(gone, goneTag)
+        ares("valid.json")
+        advance(Duration.ofHours(1))
+        val before = FakeRegisters.requests.size
+
+        withBatch(1) { it.retry() }
+        assertEquals(before + 1, FakeRegisters.requests.size)
+        assertEquals("valid", rows().last { it["company_id"].toString() == second }["result"])
+
+        withBatch(1) { it.retry() }
+        assertEquals(before + 2, FakeRegisters.requests.size)
+        assertEquals("valid", rows().last { it["company_id"].toString() == third }["result"])
+
+        // Nothing is left but the deactivated company, which is never asked.
+        withBatch(1) { it.retry() }
         assertEquals(before + 2, FakeRegisters.requests.size)
     }
 

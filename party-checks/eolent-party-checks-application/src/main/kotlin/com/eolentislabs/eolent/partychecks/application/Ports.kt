@@ -41,10 +41,11 @@ public data class CheckFilter(
     val providers: List<String> = emptyList(),
 )
 
-/** A company and a register. */
+/** A company and a register, with the place of its newest check in the order the jobs go through them. */
 public data class CheckSubject(
     val companyId: UUID,
     val provider: String,
+    val position: CheckPosition,
 )
 
 /** The checks of the current tenant. */
@@ -81,15 +82,23 @@ public interface PartyCheckStore {
     /** How many checks the filter selects. */
     public fun count(filter: CheckFilter): Long
 
-    /** At most [limit] of the companies and registers whose newest check is `unavailable`, the longest waiting first (W4). */
-    public fun unavailable(limit: Int): List<CheckSubject>
+    /**
+     * At most [limit] of the companies and registers whose newest check is `unavailable` and was made before [before], the
+     * longest waiting first, from the position after [after] (W4).
+     */
+    public fun unavailable(
+        before: Instant,
+        after: CheckPosition?,
+        limit: Int,
+    ): List<CheckSubject>
 
     /**
      * At most [limit] of the companies and registers whose newest check is `valid` or `invalid` and older than [before], the
-     * oldest first (W5).
+     * oldest first, from the position after [after] (W5).
      */
     public fun answeredBefore(
         before: Instant,
+        after: CheckPosition?,
         limit: Int,
     ): List<CheckSubject>
 }

@@ -112,30 +112,49 @@ public class JpaPartyCheckStore(
         return query.singleResult
     }
 
-    override fun unavailable(limit: Int): List<CheckSubject> =
+    override fun unavailable(
+        before: Instant,
+        after: CheckPosition?,
+        limit: Int,
+    ): List<CheckSubject> =
         subjects(
-            rows(
-                "select r from PartyCheckRow r where r.result = :unavailable and $NEWEST order by r.checkedAt asc, r.id asc",
-                "unavailable" to CheckResults.UNAVAILABLE,
-                limit = limit,
-            ),
+            "r.result = :unavailable and r.checkedAt < :before",
+            after,
+            limit,
+            "unavailable" to CheckResults.UNAVAILABLE,
+            "before" to before,
         )
 
     override fun answeredBefore(
         before: Instant,
+        after: CheckPosition?,
         limit: Int,
     ): List<CheckSubject> =
         subjects(
-            rows(
-                "select r from PartyCheckRow r where r.result <> :unavailable and r.checkedAt < :before and $NEWEST " +
-                    "order by r.checkedAt asc, r.id asc",
-                "unavailable" to CheckResults.UNAVAILABLE,
-                "before" to before,
-                limit = limit,
-            ),
+            "r.result <> :unavailable and r.checkedAt < :before",
+            after,
+            limit,
+            "unavailable" to CheckResults.UNAVAILABLE,
+            "before" to before,
         )
 
-    private fun subjects(found: List<PartyCheckRow>) = found.map { CheckSubject(it.companyId, it.provider) }.distinct()
+    // The newest check of each company and register that matches [condition], oldest first, after the position [after].
+    private fun subjects(
+        condition: String,
+        after: CheckPosition?,
+        limit: Int,
+        vararg parameters: Pair<String, Any?>,
+    ): List<CheckSubject> {
+        val values = parameters.toMutableList()
+        var where = "$condition and $NEWEST"
+        if (after != null) {
+            where += " and (r.checkedAt > :afterAt or (r.checkedAt = :afterAt and r.id > :afterId))"
+            values += "afterAt" to after.checkedAt
+            values += "afterId" to after.id
+        }
+        return rows("select r from PartyCheckRow r where $where order by r.checkedAt asc, r.id asc", *values.toTypedArray(), limit = limit)
+            .map { CheckSubject(it.companyId, it.provider, CheckPosition(it.checkedAt, it.id)) }
+    }
 
     private fun conditions(filter: CheckFilter): Pair<List<String>, List<Pair<String, Any?>>> {
         val conditions = mutableListOf<String>()

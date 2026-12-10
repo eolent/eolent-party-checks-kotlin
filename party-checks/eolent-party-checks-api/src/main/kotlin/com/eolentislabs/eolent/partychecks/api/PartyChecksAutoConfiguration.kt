@@ -15,6 +15,7 @@ import com.eolentislabs.eolent.parties.contracts.CompanyLookup
 import com.eolentislabs.eolent.partychecks.application.ARES_ADDRESS_SETTING
 import com.eolentislabs.eolent.partychecks.application.CompanyChangedSubscriber
 import com.eolentislabs.eolent.partychecks.application.CompanyErasedSubscriber
+import com.eolentislabs.eolent.partychecks.application.DEFAULT_BATCH
 import com.eolentislabs.eolent.partychecks.application.PartyCheckProvider
 import com.eolentislabs.eolent.partychecks.application.PartyCheckService
 import com.eolentislabs.eolent.partychecks.application.PartyCheckStore
@@ -52,6 +53,8 @@ public data class PartyChecksProperties(
     val retryDelay: Duration = Duration.ofMillis(DEFAULT_RETRY_MILLIS),
     /** Whether a register that keeps failing is left alone for a while (one circuit for each register). */
     val circuitBreaker: Boolean = true,
+    /** How many checks one run of the retry or the re-check makes at most; the next run goes on. */
+    val batchSize: Int = DEFAULT_BATCH,
 ) {
     private companion object {
         const val DEFAULT_ATTEMPT_SECONDS = 5L
@@ -113,8 +116,18 @@ public class PartyChecksAutoConfiguration {
         companies: CompanyLookup,
         providers: List<PartyCheckProvider>,
         clock: ObjectProvider<Clock>,
+        properties: PartyChecksProperties,
     ): PartyCheckService =
-        PartyCheckService(store, unit, ids, clock.getIfAvailable { Clock.systemUTC() }, settings, companies, providers)
+        PartyCheckService(
+            store,
+            unit,
+            ids,
+            clock.getIfAvailable { Clock.systemUTC() },
+            settings,
+            companies,
+            providers,
+            properties.batchSize,
+        )
 
     @Bean
     public fun eolentCompanyChangedSubscriber(service: PartyCheckService): EventSubscriber = CompanyChangedSubscriber(service)
