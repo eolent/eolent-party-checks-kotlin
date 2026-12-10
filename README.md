@@ -23,6 +23,13 @@ Add `com.eolentislabs.eolent:eolent-party-checks` to a Spring Boot application o
 
 A check is made while the outbox delivers the Parties event, after the company is saved: a register that is slow or down never holds up or fails a change of a company. What could not be answered is stored as `unavailable` and asked again hourly. The screens are in [eolent-party-checks-react](https://github.com/eolent/eolent-party-checks-react).
 
+## Limits
+
+- The calls to the registers are made by the outbox dispatcher, one company at a time, up to the total timeout each (15 s by default). A bulk import of companies therefore delays the delivery of the other subscribers of the same outbox until its checks are done: import with `PartyChecks.Providers` empty, and switch the registers on afterwards (the retry job does not check companies that were never asked).
+- *Check now* asks the registers inside the request, so it takes as long as they do, at most the total timeout of each register.
+- A run of the retry or the re-check asks about at most 200 companies and stops when its attempt is over; the next run goes on.
+- Deleting the checks of an erased company is done when its erased event is delivered; until then (normally seconds) the rows keep what the registers answered.
+
 ## Status
 
 Alpha, in development. Nothing is released or published yet, and a release waits for the release of eolent-parties-kotlin (`docs/releasing.md`).

@@ -137,9 +137,10 @@ abstract class PartyChecksTestBase {
     protected fun run(
         name: String,
         tenant: UUID = Principals.TENANT,
+        attemptSeconds: Long = ATTEMPT_SECONDS,
     ) {
         val at = clock.instant()
-        val context = JobContext(name, UUID.randomUUID(), tenant, at, JobTrigger.SCHEDULE, 1, at.plusSeconds(ATTEMPT_SECONDS)) { false }
+        val context = JobContext(name, UUID.randomUUID(), tenant, at, JobTrigger.SCHEDULE, 1, at.plusSeconds(attemptSeconds)) { false }
         TenantContext.inTenant(tenant) {
             SystemComponent.run(SystemComponent(name, mapOf("x-jobRun" to context.runId.toString()))) {
                 jobs.single { it.name == name }.job.run(context)

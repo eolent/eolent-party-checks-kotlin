@@ -263,6 +263,22 @@ class CheckingTest : PartyChecksTestBase() {
     }
 
     @Test
+    @Trait("requirement", "W4")
+    fun `a retry whose attempt is over stops before the next company and the next run goes on`() {
+        company(number())
+        company(number())
+        deliver()
+        ares("valid.json")
+        val before = FakeRegisters.requests.size
+
+        run("PartyChecks.Retry", attemptSeconds = -1)
+        assertEquals(before, FakeRegisters.requests.size)
+
+        run("PartyChecks.Retry")
+        assertEquals(before + 2, FakeRegisters.requests.size)
+    }
+
+    @Test
     @Trait("requirement", "W5")
     @Trait("requirement", "S2")
     fun `old results are checked again only when switched on`() {

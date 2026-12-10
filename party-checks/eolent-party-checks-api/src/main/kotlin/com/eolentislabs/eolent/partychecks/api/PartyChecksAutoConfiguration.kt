@@ -6,6 +6,7 @@ import com.eolentislabs.eolent.http.EolentHttpAutoConfiguration
 import com.eolentislabs.eolent.http.EolentHttpClients
 import com.eolentislabs.eolent.kernel.ids.IdGenerator
 import com.eolentislabs.eolent.kernel.jobs.EolentJob
+import com.eolentislabs.eolent.kernel.jobs.JobContext
 import com.eolentislabs.eolent.kernel.jobs.JobRegistration
 import com.eolentislabs.eolent.kernel.outbox.EventSubscriber
 import com.eolentislabs.eolent.kernel.persistence.UnitOfWork
@@ -122,12 +123,22 @@ public class PartyChecksAutoConfiguration {
     public fun eolentCompanyErasedSubscriber(service: PartyCheckService): EventSubscriber = CompanyErasedSubscriber(service)
 
     @Bean
-    public fun eolentPartyChecksRetry(service: PartyCheckService): JobRegistration =
-        JobRegistration("PartyChecks.Retry", EolentJob { service.retry() })
+    public fun eolentPartyChecksRetry(
+        service: PartyCheckService,
+        clock: ObjectProvider<Clock>,
+    ): JobRegistration = JobRegistration("PartyChecks.Retry", EolentJob { context -> service.retry(stopsAt(context, clock)) })
 
     @Bean
-    public fun eolentPartyChecksRecheck(service: PartyCheckService): JobRegistration =
-        JobRegistration("PartyChecks.Recheck", EolentJob { service.recheck() })
+    public fun eolentPartyChecksRecheck(
+        service: PartyCheckService,
+        clock: ObjectProvider<Clock>,
+    ): JobRegistration = JobRegistration("PartyChecks.Recheck", EolentJob { context -> service.recheck(stopsAt(context, clock)) })
+
+    // A run stops between two companies when the attempt's timeout has passed or it was cancelled; the next run goes on.
+    private fun stopsAt(
+        context: JobContext,
+        clock: ObjectProvider<Clock>,
+    ): () -> Boolean = { context.isCancelled || !clock.getIfAvailable { Clock.systemUTC() }.instant().isBefore(context.deadline) }
 
     private fun client(
         clients: EolentHttpClients,

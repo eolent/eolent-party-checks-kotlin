@@ -42,6 +42,9 @@ private const val NAME_LENGTH = 500
 private const val ADDRESS_LENGTH = 1000
 private const val ERROR_LENGTH = 200
 private const val MAX_RECHECK_DAYS = 36500L
+
+/** How many companies one run of the retry or the re-check asks about. */
+private const val BATCH = 200
 private const val ACTIVE = "active"
 
 /** Refused with `PartyChecks.Check.CompanyNotActive`: the company is deactivated or erased (R5). */
@@ -102,24 +105,40 @@ public class PartyCheckService(
         return CompanyChecks(latest, providers)
     }
 
-    /** Checks again every company whose last result is `unavailable` (W4). */
-    public fun retry() {
+    /**
+     * Checks again the companies whose last result is `unavailable`, the longest waiting first (W4). A run asks about at most
+     * [BATCH] of them and stops as soon as [shouldStop] says so (the job's deadline or cancellation): what is left waits for the
+     * next run, an hour later.
+     */
+    public fun retry(shouldStop: () -> Boolean = { false }) {
         if (switchedOn().isEmpty()) return
-        for (subject in store.unavailable()) check(subject.companyId, subject.provider)
+        for (subject in store.unavailable(BATCH)) {
+            if (shouldStop()) return
+            check(subject.companyId, subject.provider)
+        }
     }
 
-    /** Checks again the old results, only when the tenant has switched it on (W5, S2). */
-    public fun recheck() {
+    /**
+     * Checks again the old results, the oldest first, only when the tenant has switched it on (W5, S2); a run goes as far as
+     * [retry]'s does.
+     */
+    public fun recheck(shouldStop: () -> Boolean = { false }) {
         if (!settings.boolean(RECHECK_ENABLED_SETTING) || switchedOn().isEmpty()) return
         // A value below one day would ask about every company every day: it counts as one day.
         val days = settings.long(RECHECK_DAYS_SETTING).coerceIn(1, MAX_RECHECK_DAYS)
         val before = clock.instant().minus(Duration.ofDays(days))
-        for (subject in store.answeredBefore(before)) check(subject.companyId, subject.provider)
+        for (subject in store.answeredBefore(before, BATCH)) {
+            if (shouldStop()) return
+            check(subject.companyId, subject.provider)
+        }
     }
 
-    /** Removes the numbers, names, addresses and error texts of an erased company's checks (R5). */
+    /**
+     * Removes the numbers, names, addresses and error texts of an erased company's checks (R5). It runs serializable like the
+     * write of a check, so a check that is committing at the same moment is repeated and finds the company erased.
+     */
     public fun erase(companyId: UUID) {
-        unit.run { _ -> store.ofCompany(companyId).forEach { store.replace(it.erased()) } }
+        unit.runSerializable { _ -> store.ofCompany(companyId).forEach { store.replace(it.erased()) } }
     }
 
     // The company is read again here, immediately before the call (R5): in a job a long time may have passed since the

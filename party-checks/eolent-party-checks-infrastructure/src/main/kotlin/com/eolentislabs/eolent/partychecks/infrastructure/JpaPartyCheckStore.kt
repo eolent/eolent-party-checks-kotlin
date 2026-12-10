@@ -112,21 +112,26 @@ public class JpaPartyCheckStore(
         return query.singleResult
     }
 
-    override fun unavailable(): List<CheckSubject> =
+    override fun unavailable(limit: Int): List<CheckSubject> =
         subjects(
             rows(
                 "select r from PartyCheckRow r where r.result = :unavailable and $NEWEST order by r.checkedAt asc, r.id asc",
                 "unavailable" to CheckResults.UNAVAILABLE,
+                limit = limit,
             ),
         )
 
-    override fun answeredBefore(before: Instant): List<CheckSubject> =
+    override fun answeredBefore(
+        before: Instant,
+        limit: Int,
+    ): List<CheckSubject> =
         subjects(
             rows(
                 "select r from PartyCheckRow r where r.result <> :unavailable and r.checkedAt < :before and $NEWEST " +
                     "order by r.checkedAt asc, r.id asc",
                 "unavailable" to CheckResults.UNAVAILABLE,
                 "before" to before,
+                limit = limit,
             ),
         )
 

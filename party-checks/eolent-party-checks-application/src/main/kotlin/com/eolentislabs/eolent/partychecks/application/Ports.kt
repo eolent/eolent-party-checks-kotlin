@@ -81,9 +81,15 @@ public interface PartyCheckStore {
     /** How many checks the filter selects. */
     public fun count(filter: CheckFilter): Long
 
-    /** The companies and registers whose newest check is `unavailable`, the longest waiting first (W4). */
-    public fun unavailable(): List<CheckSubject>
+    /** At most [limit] of the companies and registers whose newest check is `unavailable`, the longest waiting first (W4). */
+    public fun unavailable(limit: Int): List<CheckSubject>
 
-    /** The companies and registers whose newest check is `valid` or `invalid` and older than [before], the oldest first (W5). */
-    public fun answeredBefore(before: Instant): List<CheckSubject>
+    /**
+     * At most [limit] of the companies and registers whose newest check is `valid` or `invalid` and older than [before], the
+     * oldest first (W5).
+     */
+    public fun answeredBefore(
+        before: Instant,
+        limit: Int,
+    ): List<CheckSubject>
 }
