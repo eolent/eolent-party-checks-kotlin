@@ -29,6 +29,15 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
+      # eolent-parties-kotlin is not released yet: its contracts and its module come from a checkout at the commit in
+      # parties-ref.txt (settings.gradle.kts, -Peolent.parties.build). The step and the option go when it is released.
+      - name: Check out eolent-parties-kotlin at parties-ref.txt
+        run: |
+          ref=$(tr -d '[:space:]' < parties-ref.txt)
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "parties-ref.txt must hold the 40 character commit of eolent/eolent-parties-kotlin."; exit 1; }
+          git init -q parties-kotlin
+          git -C parties-kotlin fetch -q --depth 1 https://github.com/eolent/eolent-parties-kotlin.git "$ref"
+          git -C parties-kotlin checkout -q FETCH_HEAD
       - name: Stage the kernel at a nightly version
         id: kernel
         working-directory: kernel
@@ -41,6 +50,7 @@ jobs:
       - name: Build and test against it
         run: >
           ./gradlew build
+          -Peolent.parties.build=parties-kotlin
           -Peolent.kernel=${{ steps.kernel.outputs.version }}
           -Peolent.repository=${{ github.workspace }}/kernel/build/staging-deploy
           -Peolent.db=postgres:18

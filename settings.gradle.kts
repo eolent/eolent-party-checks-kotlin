@@ -10,6 +10,12 @@ dependencyResolutionManagement {
     }
 }
 
+// Until eolent-parties-kotlin is released, its contracts and its module come from a checkout of that repository at the
+// commit in parties-ref.txt (-Peolent.parties.build=<folder>); CI checks it out. After its release the property is dropped.
+providers.gradleProperty("eolent.parties.build").orNull?.let {
+    includeBuild(it) { name = "eolent-parties-kotlin" }
+}
+
 rootProject.name = "eolent-party-checks-kotlin"
 
 include(":party-checks:eolent-party-checks-domain")

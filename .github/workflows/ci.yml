@@ -23,13 +23,22 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
+      # eolent-parties-kotlin is not released yet: its contracts and its module come from a checkout at the commit in
+      # parties-ref.txt (settings.gradle.kts, -Peolent.parties.build). The step and the option go when it is released.
+      - name: Check out eolent-parties-kotlin at parties-ref.txt
+        run: |
+          ref=$(tr -d '[:space:]' < parties-ref.txt)
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "parties-ref.txt must hold the 40 character commit of eolent/eolent-parties-kotlin."; exit 1; }
+          git init -q parties-kotlin
+          git -C parties-kotlin fetch -q --depth 1 https://github.com/eolent/eolent-parties-kotlin.git "$ref"
+          git -C parties-kotlin checkout -q FETCH_HEAD
       # Compiles with warnings as errors, runs the tests that need no database, ktlint and detekt. The tests that need a
       # database run in the data job below, one per database.
-      - run: ./gradlew build -x :party-checks:eolent-party-checks-api:test
+      - run: ./gradlew build -Peolent.parties.build=parties-kotlin -x :party-checks:eolent-party-checks-api:test
       - name: Licences of the published artifacts' runtime dependencies (ADR 0005 rule 4)
-        run: ./gradlew checkLicense
+        run: ./gradlew checkLicense -Peolent.parties.build=parties-kotlin
       - name: Software bill of materials
-        run: ./gradlew cyclonedxBom
+        run: ./gradlew cyclonedxBom -Peolent.parties.build=parties-kotlin
 
   data:
     name: data (${{ matrix.database }})
@@ -45,5 +54,60 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
+      # eolent-parties-kotlin is not released yet: its contracts and its module come from a checkout at the commit in
+      # parties-ref.txt (settings.gradle.kts, -Peolent.parties.build). The step and the option go when it is released.
+      - name: Check out eolent-parties-kotlin at parties-ref.txt
+        run: |
+          ref=$(tr -d '[:space:]' < parties-ref.txt)
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "parties-ref.txt must hold the 40 character commit of eolent/eolent-parties-kotlin."; exit 1; }
+          git init -q parties-kotlin
+          git -C parties-kotlin fetch -q --depth 1 https://github.com/eolent/eolent-parties-kotlin.git "$ref"
+          git -C parties-kotlin checkout -q FETCH_HEAD
       - name: The tests that need a database (Docker, Testcontainers)
-        run: ./gradlew :party-checks:eolent-party-checks-api:test -Peolent.db=${{ matrix.database }}
+        run: ./gradlew :party-checks:eolent-party-checks-api:test -Peolent.db=${{ matrix.database }} -Peolent.parties.build=parties-kotlin
+
+  dotnet-copies:
+    name: dotnet copies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The golden OpenAPI description and the manifest of the .NET module, copied to src/test/resources/dotnet, are the
+      # files at the commit in dotnet-ref.txt of eolent-party-checks-dotnet (the manifest compared as JSON, the description byte for byte).
+      # Moving to a newer commit of the .NET module changes dotnet-ref.txt and the copies together.
+      - name: Compare the copies with eolent-party-checks-dotnet at dotnet-ref.txt
+        run: |
+          ref=$(tr -d '[:space:]' < dotnet-ref.txt)
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "dotnet-ref.txt must hold the 40 character commit of eolent/eolent-party-checks-dotnet."; exit 1; }
+          git init -q dotnet
+          git -C dotnet fetch -q --depth 1 https://github.com/eolent/eolent-party-checks-dotnet.git "$ref"
+          git -C dotnet checkout -q FETCH_HEAD
+          status=0
+          copies=party-checks/eolent-party-checks-api/src/test/resources/dotnet
+          cmp -s dotnet/openapi/party-checks.v1.json "$copies/party-checks.v1.json" || { echo "::error file=$copies/party-checks.v1.json::differs from openapi/party-checks.v1.json at $ref"; status=1; }
+          cmp -s dotnet/src/Eolent.PartyChecks/Eolent.PartyChecks.Api/module.json "$copies/module.json" || { echo "::error file=$copies/module.json::differs from module.json at $ref"; status=1; }
+          # This repository's manifest is the .NET one but for its version.
+          ours=party-checks/eolent-party-checks-api/src/main/resources/META-INF/eolent/modules/party-checks
+          diff <(jq -S 'del(.version)' "$copies/module.json") <(jq -S 'del(.version)' "$ours/module.json") > /dev/null || { echo "::error file=$ours/module.json::differs from the .NET manifest beyond its version"; status=1; }
+          for lang in en cs; do
+            cmp -s dotnet/src/Eolent.PartyChecks/Eolent.PartyChecks.Api/i18n/$lang.json "$ours/i18n/$lang.json" || { echo "::error file=$ours/i18n/$lang.json::differs from the .NET messages at $ref"; status=1; }
+          done
+          exit $status
+
+  requirements:
+    name: requirements
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      # Every requirement of the hub's PRD has a test tagged with it (@Trait("requirement", "W1")). The PRD and the script
+      # are those of the hub's commit in hub-ref.txt.
+      - name: Check the requirement tags against the hub's PRD
+        run: |
+          ref=$(tr -d '[:space:]' < hub-ref.txt)
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "hub-ref.txt must hold the 40 character commit of eolent/eolent."; exit 1; }
+          git init -q hub
+          git -C hub fetch -q --depth 1 https://github.com/eolent/eolent.git "$ref"
+          git -C hub checkout -q FETCH_HEAD
+          node hub/scripts/requirements-check.mjs hub/docs/prd/party-checks.md party-checks --module party-checks --fail-on-missing

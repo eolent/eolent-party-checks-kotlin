@@ -3,6 +3,8 @@
 # The release of the Eolent kernel this module builds on (one 0.2.x of Rates needs a 0.2 kernel). The nightly workflow
 # builds against the kernel's main instead (-Peolent.kernel=<version of a local build>).
 eolent-kernel = "0.2.0-alpha.7"
+# The Parties release this builds on: not released yet, so the build takes it from a checkout (settings.gradle.kts).
+eolent-parties = "0.2.0-alpha.7"
 kotlin = "2.4.21"
 spring-boot = "4.2.0"
 spotless = "8.12.0"
@@ -21,6 +23,8 @@ eolent-kernel-http = { module = "com.eolentislabs.eolent:eolent-kernel-http", ve
 eolent-kernel-jobs = { module = "com.eolentislabs.eolent:eolent-kernel-jobs", version.ref = "eolent-kernel" }
 eolent-jobs = { module = "com.eolentislabs.eolent:eolent-jobs", version.ref = "eolent-kernel" }
 eolent-settings = { module = "com.eolentislabs.eolent:eolent-settings", version.ref = "eolent-kernel" }
+eolent-parties = { module = "com.eolentislabs.eolent:eolent-parties", version.ref = "eolent-parties" }
+eolent-parties-contracts = { module = "com.eolentislabs.eolent:eolent-parties-contracts", version.ref = "eolent-parties" }
 eolent-tenants = { module = "com.eolentislabs.eolent:eolent-tenants", version.ref = "eolent-kernel" }
 eolent-identity = { module = "com.eolentislabs.eolent:eolent-identity", version.ref = "eolent-kernel" }
 eolent-audit = { module = "com.eolentislabs.eolent:eolent-audit", version.ref = "eolent-kernel" }
