@@ -2,9 +2,9 @@
 [versions]
 # The release of the Eolent kernel this module builds on (one 0.2.x of Rates needs a 0.2 kernel). The nightly workflow
 # builds against the kernel's main instead (-Peolent.kernel=<version of a local build>).
-eolent-kernel = "0.2.0-alpha.7"
+eolent-kernel = "0.2.0-alpha.8"
 # The Parties release this builds on: not released yet, so the build takes it from a checkout (settings.gradle.kts).
-eolent-parties = "0.2.0-alpha.7"
+eolent-parties = "0.2.0-alpha.8"
 kotlin = "2.4.21"
 spring-boot = "4.2.0"
 spotless = "8.12.0"
