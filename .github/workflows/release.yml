@@ -93,6 +93,7 @@ jobs:
           subject-path: |
             staging-deploy/**/*.jar
             staging-deploy/**/*.pom
+      # The first and the second attestation attempt must stay identical (same action, same pinned SHA, same subject-path).
       - name: Wait before the second attempt
         if: ${{ steps.attest.outcome == 'failure' }}
         run: sleep 90

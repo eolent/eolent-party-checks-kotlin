@@ -15,4 +15,4 @@ The first release of Party checks for Kotlin, on the shared version line with eo
 
 **Upgrade:** there is no earlier release on Maven Central, so there is nothing to upgrade from.
 - **An application that installs the module** adds `com.eolentislabs.eolent:eolent-party-checks:0.2.0-alpha.9`. It needs the `0.2.0-alpha.9` kernel and `eolent-parties` `0.2.0-alpha.9` (the company lookup).
-- **Building this repository:** the version is `0.2.0-alpha.9` (one version for all of Eolent, hub ADR 0024); the build uses the `0.2.0-alpha.9` kernel and, until Parties is on Maven Central, the Parties checkout of `parties-ref.txt`.
+- **Building this repository:** the version is `0.2.0-alpha.9` (one version for all of Eolent, hub ADR 0024); the build uses the `0.2.0-alpha.9` kernel.
