@@ -4,7 +4,7 @@ The **Party checks** add-on module of [Eolent](https://github.com/eolent/eolent)
 
 It implements the hub's specification (PRD `docs/prd/party-checks.md`, ERD `docs/erd/party-checks.md`, [ADR 0013](https://github.com/eolent/eolent/blob/main/docs/adr/0013-add-on-modules.md)), next to [eolent-party-checks-dotnet](https://github.com/eolent/eolent-party-checks-dotnet) and [eolent-party-checks-react](https://github.com/eolent/eolent-party-checks-react). It is an extension module of [eolent-parties-kotlin](https://github.com/eolent/eolent-parties-kotlin).
 
-It builds on the released artifacts of [eolent-kotlin](https://github.com/eolent/eolent-kotlin) (Maven Central, group `com.eolentislabs.eolent`); the kernel is not here. Of Parties it uses `eolent-parties-contracts` (the company lookup) and, in the tests, `eolent-parties`: not released yet, so the build takes them from a checkout of eolent-parties-kotlin at the commit in `parties-ref.txt`.
+It builds on the released artifacts of [eolent-kotlin](https://github.com/eolent/eolent-kotlin) (Maven Central, group `com.eolentislabs.eolent`); the kernel is not here. Of Parties it uses `eolent-parties-contracts` (the company lookup) and, in the tests, `eolent-parties`: both released on Maven Central by [eolent-parties-kotlin](https://github.com/eolent/eolent-parties-kotlin).
 
 **No register is called until a tenant names one** in the setting `PartyChecks.Providers` (`vies,ares`). It is empty by default because the usage terms of VIES and ARES have not been read yet: read them before you switch a register on.
 
@@ -32,16 +32,16 @@ A check is made while the outbox delivers the Parties event, after the company i
 
 ## Status
 
-Alpha, in development. Nothing is released or published yet, and a release waits for the release of eolent-parties-kotlin (`docs/releasing.md`).
+Alpha, in development. Nothing is published yet; the first release is `0.2.0-alpha.13` (`docs/releasing.md`).
 
 ## Build
 
-JDK 25 and Docker (the database tests start PostgreSQL and MySQL with Testcontainers). While eolent-parties-kotlin is not released, check it out at the commit in `parties-ref.txt` next to this repository and name it:
+JDK 25 and Docker (the database tests start PostgreSQL and MySQL with Testcontainers).
 
 ```bash
-./gradlew build -Peolent.parties.build=../eolent-parties-kotlin     # compile (warnings are errors), ktlint, detekt, tests on PostgreSQL 18
-./gradlew test -Peolent.db=mysql:9.7 -Peolent.parties.build=../eolent-parties-kotlin
-./gradlew checkLicense -Peolent.parties.build=../eolent-parties-kotlin
+./gradlew build                          # compile (warnings are errors), ktlint, detekt, tests on PostgreSQL 18
+./gradlew test -Peolent.db=mysql:9.7
+./gradlew checkLicense
 ```
 
 Licence: Apache-2.0.

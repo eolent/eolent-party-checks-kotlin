@@ -23,22 +23,13 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
-      # eolent-parties-kotlin is not released yet: its contracts and its module come from a checkout at the commit in
-      # parties-ref.txt (settings.gradle.kts, -Peolent.parties.build). The step and the option go when it is released.
-      - name: Check out eolent-parties-kotlin at parties-ref.txt
-        run: |
-          ref=$(tr -d '[:space:]' < parties-ref.txt)
-          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "parties-ref.txt must hold the 40 character commit of eolent/eolent-parties-kotlin."; exit 1; }
-          git init -q parties-kotlin
-          git -C parties-kotlin fetch -q --depth 1 https://github.com/eolent/eolent-parties-kotlin.git "$ref"
-          git -C parties-kotlin checkout -q FETCH_HEAD
       # Compiles with warnings as errors, runs the tests that need no database, ktlint and detekt. The tests that need a
       # database run in the data job below, one per database.
-      - run: ./gradlew build -Peolent.parties.build=parties-kotlin -x :party-checks:eolent-party-checks-api:test
+      - run: ./gradlew build -x :party-checks:eolent-party-checks-api:test
       - name: Licences of the published artifacts' runtime dependencies (ADR 0005 rule 4)
-        run: ./gradlew checkLicense -Peolent.parties.build=parties-kotlin
+        run: ./gradlew checkLicense
       - name: Software bill of materials
-        run: ./gradlew cyclonedxBom -Peolent.parties.build=parties-kotlin
+        run: ./gradlew cyclonedxBom
 
   data:
     name: data (${{ matrix.database }})
@@ -54,17 +45,8 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
-      # eolent-parties-kotlin is not released yet: its contracts and its module come from a checkout at the commit in
-      # parties-ref.txt (settings.gradle.kts, -Peolent.parties.build). The step and the option go when it is released.
-      - name: Check out eolent-parties-kotlin at parties-ref.txt
-        run: |
-          ref=$(tr -d '[:space:]' < parties-ref.txt)
-          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "parties-ref.txt must hold the 40 character commit of eolent/eolent-parties-kotlin."; exit 1; }
-          git init -q parties-kotlin
-          git -C parties-kotlin fetch -q --depth 1 https://github.com/eolent/eolent-parties-kotlin.git "$ref"
-          git -C parties-kotlin checkout -q FETCH_HEAD
       - name: The tests that need a database (Docker, Testcontainers)
-        run: ./gradlew :party-checks:eolent-party-checks-api:test -Peolent.db=${{ matrix.database }} -Peolent.parties.build=parties-kotlin
+        run: ./gradlew :party-checks:eolent-party-checks-api:test -Peolent.db=${{ matrix.database }}
 
   dotnet-copies:
     name: dotnet copies

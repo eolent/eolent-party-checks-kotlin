@@ -4,6 +4,18 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## 0.2.0-alpha.13
+
+The first release of Party checks for Kotlin on Maven Central. `0.2.0-alpha.9` was never published (its build needed a checkout of Parties, which was not released); this version replaces it, on the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.13` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.13`.
+
+- Built on the released Parties `0.2.0-alpha.13` (`eolent-parties-contracts`, and `eolent-parties` in the tests) from Maven Central: the checkout of eolent-parties-kotlin, `parties-ref.txt` and the `-Peolent.parties.build` option are gone, so the published POMs depend on published artifacts only.
+- Moved to the kernel `0.2.0-alpha.13`; the `hub-ref.txt` and `dotnet-ref.txt` commits and the copies of the .NET module's manifest and OpenAPI description follow (the contract is unchanged).
+- A failed call of a register is still `unavailable` with the reason `timeout`, `http <status>` or `no answer`: the kernel's client throws `OutgoingCallException` since `0.2.0-alpha.12`, and the reason is read from the whole chain of causes.
+
+**Upgrade:** there is no earlier release on Maven Central.
+- **An application that installs the module** adds `com.eolentislabs.eolent:eolent-party-checks:0.2.0-alpha.13`. It needs the `0.2.0-alpha.13` kernel and `eolent-parties` `0.2.0-alpha.13`.
+- **Building this repository:** the version is `0.2.0-alpha.13`; `./gradlew build` needs no checkout of Parties any more.
+
 ## 0.2.0-alpha.9
 
 The first release of Party checks for Kotlin, on the shared version line with eolent-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.9` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.9`.
