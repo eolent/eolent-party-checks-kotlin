@@ -41,6 +41,7 @@ jobs:
       - name: Build and test against it
         run: >
           ./gradlew build
+         
           -Peolent.kernel=${{ steps.kernel.outputs.version }}
           -Peolent.repository=${{ github.workspace }}/kernel/build/staging-deploy
           -Peolent.db=postgres:18

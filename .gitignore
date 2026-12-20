@@ -11,3 +11,4 @@ out/
 # JVM heap dumps of a build that ran out of memory
 *.hprof
 
+parties-kotlin/

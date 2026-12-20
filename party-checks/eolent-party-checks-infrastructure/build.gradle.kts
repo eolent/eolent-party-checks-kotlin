@@ -6,4 +6,5 @@ dependencies {
     api(project(":party-checks:eolent-party-checks-application"))
     api(libs.eolent.kernel.data)
     api(libs.eolent.kernel.http)
+    implementation("org.slf4j:slf4j-api")
 }

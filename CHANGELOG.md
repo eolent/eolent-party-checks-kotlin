@@ -4,4 +4,27 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
-- The repository skeleton of the Kotlin implementation of the Party checks add-on module (hub `docs/prd/party-checks.md`): the five layer projects and the module's artifact, the layer rules as tests, the build and release checks, an empty manifest. Nothing is released yet.
+## 0.2.0-alpha.13
+
+The first release of Party checks for Kotlin on Maven Central. `0.2.0-alpha.9` was never published (its build needed a checkout of Parties, which was not released); this version replaces it, on the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.13` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.13`.
+
+- Built on the released Parties `0.2.0-alpha.13` (`eolent-parties-contracts`, and `eolent-parties` in the tests) from Maven Central: the checkout of eolent-parties-kotlin, `parties-ref.txt` and the `-Peolent.parties.build` option are gone, so the published POMs depend on published artifacts only.
+- Moved to the kernel `0.2.0-alpha.13`; the `hub-ref.txt` and `dotnet-ref.txt` commits and the copies of the .NET module's manifest and OpenAPI description follow (the contract is unchanged).
+- A failed call of a register is still `unavailable` with the reason `timeout`, `http <status>` or `no answer`: the kernel's client throws `OutgoingCallException` since `0.2.0-alpha.12`, and the reason is read from the whole chain of causes.
+
+**Upgrade:** there is no earlier release on Maven Central.
+- **An application that installs the module** adds `com.eolentislabs.eolent:eolent-party-checks:0.2.0-alpha.13`. It needs the `0.2.0-alpha.13` kernel and `eolent-parties` `0.2.0-alpha.13`.
+- **Building this repository:** the version is `0.2.0-alpha.13`; `./gradlew build` needs no checkout of Parties any more.
+
+## 0.2.0-alpha.9
+
+The first release of Party checks for Kotlin, on the shared version line with eolent-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.9` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.9`.
+
+- The Kotlin implementation of the Party checks add-on module (hub `docs/prd/party-checks.md`): a check of the VAT and registration numbers of a company with VIES and ARES when Parties creates or changes it (never in the way of the change), the retry and the optional re-check as per-tenant jobs, the newest result per register, *Check now*, the list, and the event `party-checks.check.invalidated`. PostgreSQL and MySQL.
+- API: the same contract as the .NET module (`partyChecksList`, `partyChecksCompaniesGet`, `partyChecksCompaniesCheck`).
+- No register is called until a tenant names one in `PartyChecks.Providers`; the answers the tests use are written by hand from the documented shape (`recorded/README.md`).
+- The repository skeleton: the five layer projects and the module's artifact, the layer rules as tests, the build and release checks.
+
+**Upgrade:** there is no earlier release on Maven Central, so there is nothing to upgrade from.
+- **An application that installs the module** adds `com.eolentislabs.eolent:eolent-party-checks:0.2.0-alpha.9`. It needs the `0.2.0-alpha.9` kernel and `eolent-parties` `0.2.0-alpha.9` (the company lookup).
+- **Building this repository:** the version is `0.2.0-alpha.9` (one version for all of Eolent, hub ADR 0024); the build uses the `0.2.0-alpha.9` kernel.

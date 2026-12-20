@@ -39,6 +39,24 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `every layer has sources, so a moved directory cannot switch its rules off`() {
+        assertEquals(emptyList(), layers.filter { sources(it).isEmpty() })
+    }
+
+    @Test
+    fun `the domain and the contracts declare no dependency at all`() {
+        // Their build files name no library: no kernel, no Spring, nothing that could bring a framework in.
+        for (layer in listOf("domain", "contracts")) {
+            val text = File(root, "party-checks/eolent-party-checks-$layer/build.gradle.kts").readText()
+            assertEquals(
+                emptyList(),
+                Regex("""(api|implementation|compileOnly|runtimeOnly)\(""").findAll(text).map { it.value }.toList(),
+                layer,
+            )
+        }
+    }
+
+    @Test
     fun `every file declares the package of its layer`() {
         val wrong =
             layers.flatMap { layer ->
