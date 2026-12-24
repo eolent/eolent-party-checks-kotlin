@@ -4,6 +4,15 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## 0.2.0-alpha.15
+
+On the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.15` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.15`. The module is unchanged: no change in its code, API or manifest beyond the version.
+
+- Kernel `0.2.0-alpha.15` and Parties `0.2.0-alpha.15` (Maven Central).
+- `dotnet-ref.txt` is unchanged (the current commit of eolent-party-checks-dotnet, which has not been released); `hub-ref.txt` is the hub commit of the kernel's `0.2.0-alpha.15`.
+
+**Upgrade:** change the version of `eolent-party-checks` to `0.2.0-alpha.15` (the one version for all of Eolent, hub ADR 0024); it needs the `0.2.0-alpha.15` kernel and `eolent-parties` `0.2.0-alpha.15`.
+
 ## 0.2.0-alpha.14
 
 On the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.14` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.14`. The module is unchanged: no change in its code, API or manifest beyond the version.
