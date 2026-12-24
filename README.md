@@ -32,7 +32,7 @@ A check is made while the outbox delivers the Parties event, after the company i
 
 ## Status
 
-Alpha, in development. The first release on Maven Central is `0.2.0-alpha.13`; this branch prepares `0.2.0-alpha.14` (`docs/releasing.md`).
+Alpha, in development. The first release on Maven Central is `0.2.0-alpha.13`; this branch prepares `0.2.0-alpha.15` (`docs/releasing.md`).
 
 ## Build
 
