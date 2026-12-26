@@ -4,6 +4,15 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## 0.2.0-alpha.17
+
+On the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.17` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.17`. The module is unchanged: no change in its code, API or manifest beyond the version. (No `0.2.0-alpha.16` of this module was published.)
+
+- Kernel `0.2.0-alpha.17` (Maven Central) and Parties `0.2.0-alpha.17`. The kernel's alpha.17 moved its people lookup to `GET /api/v1/user-lookup`; this module does not use it.
+- `dotnet-ref.txt` is unchanged (the current commit of eolent-party-checks-dotnet, which has not been released); `hub-ref.txt` is the hub commit of the kernel's `0.2.0-alpha.17`.
+
+**Upgrade:** change the version of `eolent-party-checks` to `0.2.0-alpha.17` (the one version for all of Eolent, hub ADR 0024); it needs the `0.2.0-alpha.17` kernel and `eolent-parties` `0.2.0-alpha.17`.
+
 ## 0.2.0-alpha.15
 
 On the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.15` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.15`. The module is unchanged: no change in its code, API or manifest beyond the version.
