@@ -4,6 +4,15 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## 0.2.0-alpha.18
+
+**Upgrade from `0.2.0-alpha.17`:** raise `eolent-party-checks` to `0.2.0-alpha.18` together with the kernel and `eolent-parties` (both `0.2.0-alpha.18`). The module has no schema change in this release.
+
+- Raised to the kernel's `0.2.0-alpha.18` and to Parties `0.2.0-alpha.18` (`eolent-kernel`, `eolent-parties` in `gradle/libs.versions.toml`), one version for all of Eolent (hub ADR 0024).
+- The messages of the module in German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese and Simplified Chinese (ten new files, machine drafts that are unreviewed); the `languages` job of CI expects all twelve languages.
+- CI only, no change to the packages: a `registry` job checks the module's manifest against the hub's API path registry (step R4 of the API path registry plan).
+- `hub-ref.txt` moved to the hub commit of the kernel's `0.2.0-alpha.18`; `dotnet-ref.txt` is unchanged.
+
 ## 0.2.0-alpha.17
 
 On the shared version line with eolent-kotlin, eolent-parties-kotlin, eolent-dotnet and eolent-react `0.2.0-alpha.17` (hub ADR 0024). Built on the released kernel `0.2.0-alpha.17`. The module is unchanged: no change in its code, API or manifest beyond the version. (No `0.2.0-alpha.16` of this module was published.)
